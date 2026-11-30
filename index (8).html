@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXORA DOMAINS — سوق النطاقات والهوية الرقمية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-[#060913] text-slate-100">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // Clean inline SVG icon component (avoids external UMD icon bundle errors)
+    const Icon = ({ name, className = "w-4 h-4" }) => {
+      const paths = {
+        search: <><circle cx="11" cy="11" r="7" /><path d="m21 21-4.35-4.35" /></>,
+        globe: <><circle cx="12" cy="12" r="10" /><path d="M2 12h20" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></>,
+        shield: <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
+        zap: <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />,
+        sparkles: <><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" /></>,
+        cart: <><circle cx="8" cy="21" r="1" /><circle cx="19" cy="21" r="1" /><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" /></>,
+        user: <><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></>,
+        logout: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></>,
+        checkCircle: <><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></>,
+        trash: <><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></>,
+        edit: <><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z" /></>,
+        upload: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></>,
+        download: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></>,
+        tag: <><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z" /><circle cx="7.5" cy="7.5" r="1.5" /></>,
+        percent: <><line x1="19" y1="5" x2="5" y2="19" /><circle cx="6.5" cy="6.5" r="2.5" /><circle cx="17.5" cy="17.5" r="2.5" /></>,
+        card: <><rect width="20" height="14" x="2" y="5" rx="2" /><line x1="2" y1="10" x2="22" y2="10" /></>,
+        layout: <><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></>,
+        chart: <><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></>,
+        key: <><circle cx="7.5" cy="15.5" r="5.5" /><path d="m21 2-9.6 9.6" /><path d="m15.5 7.5 3 3L22 7l-3-3" /></>,
+        chevLeft: <polyline points="15 18 9 12 15 6" />,
+        chevRight: <polyline points="9 18 15 12 9 6" />,
+        help: <><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" /></>,
+        phone: <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />,
+        mail: <><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></>,
+        pin: <><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></>,
+        warn: <><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></>,
+        x: <><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>,
+        menu: <><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="18" x2="20" y2="18" /></>,
+        lock: <><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></>,
+        server: <><rect width="20" height="8" x="2" y="2" rx="2" ry="2" /><rect width="20" height="8" x="2" y="14" rx="2" ry="2" /><line x1="6" y1="6" x2="6.01" y2="6" /><line x1="6" y1="18" x2="6.01" y2="18" /></>,
+        layers: <><polygon points="12 2 2 7 12 12 22 7 12 2" /><polyline points="2 17 12 22 22 17" /><polyline points="2 12 12 17 22 12" /></>,
+        activity: <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+      };
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+          {paths[name] || paths.globe}
+        </svg>
+      );
+    };
+
+    const INITIAL_EXTENSIONS = [
+      { tld: '.com', regPrice: 12.99, renewPrice: 14.99, transferPrice: 12.99, popular: true, category: 'Global' },
+      { tld: '.net', regPrice: 14.50, renewPrice: 16.50, transferPrice: 14.50, popular: true, category: 'Global' },
+      { tld: '.org', regPrice: 13.99, renewPrice: 15.99, transferPrice: 13.99, popular: true, category: 'Global' },
+      { tld: '.ly', regPrice: 65.00, renewPrice: 65.00, transferPrice: 65.00, popular: true, category: 'National' },
+      { tld: '.com.ly', regPrice: 35.00, renewPrice: 35.00, transferPrice: 35.00, popular: true, category: 'National' },
+      { tld: '.io', regPrice: 39.00, renewPrice: 44.00, transferPrice: 39.00, popular: true, category: 'Tech' },
+      { tld: '.co', regPrice: 24.99, renewPrice: 29.99, transferPrice: 24.99, popular: true, category: 'Business' },
+      { tld: '.me', regPrice: 18.00, renewPrice: 22.00, transferPrice: 18.00, popular: false, category: 'Personal' },
+      { tld: '.app', regPrice: 16.00, renewPrice: 18.00, transferPrice: 16.00, popular: false, category: 'Tech' },
+      { tld: '.store', regPrice: 19.99, renewPrice: 34.99, transferPrice: 19.99, popular: false, category: 'Ecommerce' },
+    ];
+
+    const INITIAL_DOMAINS = [
+      {
+        id: 'dom-1', name: 'libyapay', extension: '.ly', fullDomain: 'libyapay.ly',
+        regPrice: 450.00, originalPrice: 600.00, renewPrice: 65.00, transferPrice: 65.00,
+        discountPercent: 25, category: 'Finance', status: 'available', listingType: 'premium',
+        featured: true, recommended: true, active: true, badgeEn: 'Premium Brand', badgeAr: 'علامة مميزة',
+        descEn: 'Ultra-memorable fintech domain ideal for payment gateways and digital wallets in Libya.',
+        descAr: 'نطاق تقنية مالية فائق التميز مثالي لبوابات الدفع والمحافظ الرقمية في ليبيا.',
+        createdAt: '2026-11-01'
+      },
+      {
+        id: 'dom-2', name: 'tripolitech', extension: '.com', fullDomain: 'tripolitech.com',
+        regPrice: 89.00, originalPrice: 120.00, renewPrice: 14.99, transferPrice: 12.99,
+        discountPercent: 26, category: 'Technology', status: 'available', listingType: 'manual',
+        featured: true, recommended: true, active: true, badgeEn: 'Hot Deal', badgeAr: 'عرض خاص',
+        descEn: 'Authoritative .com domain tailored for software houses and startups in Tripoli.',
+        descAr: 'نطاق .com موثوق مصمم لشركات البرمجيات والشركات الناشئة في طرابلس.',
+        createdAt: '2026-11-05'
+      },
+      {
+        id: 'dom-3', name: 'benghazistore', extension: '.com.ly', fullDomain: 'benghazistore.com.ly',
+        regPrice: 35.00, originalPrice: 50.00, renewPrice: 35.00, transferPrice: 35.00,
+        discountPercent: 30, category: 'Ecommerce', status: 'available', listingType: 'manual',
+        featured: true, recommended: false, active: true, badgeEn: '30% OFF', badgeAr: 'خصم 30%',
+        descEn: 'Official commercial Libyan domain ready for retail brands and e-commerce.',
+        descAr: 'نطاق تجاري ليبي رسمي جاهز للعلامات التجارية والتجارة الإلكترونية.',
+        createdAt: '2026-11-10'
+      },
+      {
+        id: 'dom-4', name: 'cloudnova', extension: '.io', fullDomain: 'cloudnova.io',
+        regPrice: 149.00, originalPrice: 199.00, renewPrice: 44.00, transferPrice: 39.00,
+        discountPercent: 25, category: 'Technology', status: 'available', listingType: 'premium',
+        featured: true, recommended: true, active: true, badgeEn: 'SaaS Ready', badgeAr: 'جاهز للبرمجيات',
+        descEn: 'Sleek developer-focused .io identity built for cloud hosting and SaaS apps.',
+        descAr: 'هوية .io عصرية موجهة للمطورين ومبنية للاستضافة السحابية وتطبيقات SaaS.',
+        createdAt: '2026-11-12'
+      },
+      {
+        id: 'dom-5', name: 'medicare', extension: '.ly', fullDomain: 'medicare.ly',
+        regPrice: 320.00, originalPrice: 320.00, renewPrice: 65.00, transferPrice: 65.00,
+        discountPercent: 0, category: 'Healthcare', status: 'available', listingType: 'premium',
+        featured: false, recommended: true, active: true, badgeEn: 'Healthcare', badgeAr: 'رعاية صحية',
+        descEn: 'High-trust medical domain suitable for clinics and telemedicine.',
+        descAr: 'نطاق طبي وصحي عالي الموثوقية مناسب للعيادات والمنصات الطبية.',
+        createdAt: '2026-11-14'
+      },
+      {
+        id: 'dom-6', name: 'souqexpress', extension: '.store', fullDomain: 'souqexpress.store',
+        regPrice: 19.99, originalPrice: 39.99, renewPrice: 34.99, transferPrice: 19.99,
+        discountPercent: 50, category: 'Ecommerce', status: 'available', listingType: 'manual',
+        featured: true, recommended: true, active: true, badgeEn: '50% Launch', badgeAr: 'خصم الإطلاق 50%',
+        descEn: 'Instant brand recognition for online marketplaces and fast delivery shops.',
+        descAr: 'تعرف فوري على العلامة التجارية للأسواق الإلكترونية ومتاجر التوصيل السريع.',
+        createdAt: '2026-11-18'
+      },
+      {
+        id: 'dom-7', name: 'alamalbank', extension: '.ly', fullDomain: 'alamalbank.ly',
+        regPrice: 950.00, originalPrice: 950.00, renewPrice: 65.00, transferPrice: 65.00,
+        discountPercent: 0, category: 'Finance', status: 'sold', listingType: 'sold',
+        featured: false, recommended: false, active: true, badgeEn: 'Sold', badgeAr: 'مُباع',
+        descEn: 'Acquired corporate domain.', descAr: 'نطاق مؤسسي تم الاستحواذ عليه.',
+        createdAt: '2026-10-20'
+      }
+    ];
+
+    const INITIAL_COUPONS = [
+      { id: 'cp-1', code: 'LIBYA20', type: 'percent', value: 20, minSpend: 30, maxUses: 100, usedCount: 14, active: true, expiresAt: '2026-12-31' },
+      { id: 'cp-2', code: 'LAUNCH15', type: 'percent', value: 15, minSpend: 10, maxUses: 250, usedCount: 42, active: true, expiresAt: '2026-12-31' },
+    ];
+
+    const INITIAL_CMS = {
+      brandName: 'NEXORA DOMAINS',
+      headlineEn: 'Your Digital Identity Starts Here.',
+      headlineAr: 'هويتك الرقمية تبدأ من هنا.',
+      subheadlineEn: 'Register global & .ly domains with enterprise DNS security and instant checkout.',
+      subheadlineAr: 'سجّل نطاقاتك العالمية ونطاقات .ly بأعلى معايير أمان DNS وخيارات دفع محلية ودولية فورية.',
+      supportEmail: 'support@nexora.ly',
+      supportPhone: '+218 91 269 5882',
+      addressEn: 'Benghazi & Tripoli, Libya',
+      addressAr: 'بنغازي وطرابلس، ليبيا',
+      lydExchangeRate: 4.85,
+      taxRatePercent: 0,
+      sections: { featured: true, discounts: true, categories: true, whyUs: true, stats: true, faq: true },
+      faqs: [
+        {
+          id: 'faq-1',
+          qEn: 'How fast is domain activation after payment?',
+          qAr: 'ما مدى سرعة تفعيل النطاق بعد الدفع؟',
+          aEn: 'Standard registrar domains activate rapidly once verified; manually brokered .ly domains are processed promptly by our team.',
+          aAr: 'يتم تفعيل النطاقات القياسية بعد تأكيد الدفع، بينما تتم معالجة نطاقات .ly والنطاقات المميزة عبر فريقنا.'
+        },
+        {
+          id: 'faq-2',
+          qEn: 'What payment methods are supported?',
+          qAr: 'ما هي وسائل الدفع المدعومة؟',
+          aEn: 'Sadad, Tadawul, Libyan Bank Transfers, and international Stripe cards.',
+          aAr: 'سداد، تداول، التحويل المصرفي الليبي، وبطاقات Stripe الدولية.'
+        }
+      ]
+    };
+
+    const INITIAL_ORDERS = [
+      {
+        id: 'ORD-2026-8841',
+        customerName: 'أحمد المنصوري',
+        customerEmail: 'ahmed@client.ly',
+        items: [{ fullDomain: 'libyatech.com', years: 2, unitPrice: 12.99, total: 25.98 }],
+        subtotal: 25.98, discount: 0, tax: 0, total: 25.98, currency: 'USD',
+        paymentMethod: 'Sadad (سداد)', paymentStatus: 'paid', registrationStatus: 'registered',
+        createdAt: '2026-11-24 14:22', expiresAt: '2028-11-24',
+        nameservers: ['ns1.nexora.ly', 'ns2.nexora.ly'],
+        dnsRecords: [{ id: 'r1', type: 'A', host: '@', value: '185.199.108.153', ttl: '3600' }]
+      }
+    ];
+
+    const INITIAL_LOGS = [
+      { id: 'log-1', actor: 'admin@nexora.ly', action: 'SYSTEM_INIT', prev: '-', next: 'NEXORA DOMAINS online', timestamp: '2026-11-29 09:00:00' }
+    ];
+
+    const T = {
+      ar: {
+        nav: { home: 'الرئيسية', marketplace: 'سوق النطاقات', extensions: 'الامتدادات والأسعار', account: 'حسابي', admin: 'لوحة الإدارة', signIn: 'تسجيل الدخول', signOut: 'تسجيل الخروج', cart: 'السلة' },
+        hero: { badge: 'مسجّل نطاقات وبنية تحتية سحابية', searchPlaceholder: 'ابحث عن اسم نطاقك... مثال: yourbrand.ly', searchBtn: 'بحث فوري', popularExt: 'الامتدادات الشائعة:' },
+        sections: { featuredTitle: 'نطاقات مميزة', featuredSub: 'أسماء تجارية جاهزة للانطلاق', discountsTitle: 'عروض وتخفيضات', discountsSub: 'خصومات حصرية على نطاقات مختارة', categoriesTitle: 'تصفح حسب القطاع', whyTitle: 'لماذا NEXORA DOMAINS؟', faqTitle: 'الأسئلة الشائعة', viewAll: 'عرض الكل' },
+        whyItems: [
+          { title: 'حماية DNSSEC وقفل النقل', desc: 'تأمين كامل لنطاقاتك ضد النقل غير المصرح به.' },
+          { title: 'دعم النطاقات الليبية .LY', desc: 'إجراءات تسجيل وتجديد لنطاقات .ly و .com.ly.' },
+          { title: 'بوابات دفع محلية ودولية', desc: 'سداد، تداول، التحويل المصرفي، والبطاقات الدولية.' },
+          { title: 'إدارة DNS فورية', desc: 'تحكم كامل بسجلات A و CNAME و MX و TXT.' }
+        ],
+        stats: [
+          { label: 'نطاق مُسجّل', value: '+18,400' },
+          { label: 'وقت تشغيل DNS', value: '99.99%' },
+          { label: 'عميل نشط', value: '+4,200' },
+          { label: 'سرعة الاستجابة', value: '14ms' }
+        ],
+        card: { available: 'متاح', sold: 'مُباع', regPrice: 'سعر التسجيل', renewPrice: 'التجديد', addToCart: 'أضف للسلة', inCart: 'في السلة', details: 'التفاصيل', year: '/ سنة' },
+        marketplace: { title: 'سوق النطاقات', subtitle: 'ابحث وفلتر وسجّل نطاقك بسهولة', allExt: 'جميع الامتدادات', allCat: 'جميع التصنيفات', maxPrice: 'الحد الأقصى', sortNewest: 'الأحدث', sortPriceAsc: 'السعر: الأقل للأعلى', sortPriceDesc: 'السعر: الأعلى للأقل', resultsCount: 'نطاق', noResults: 'لا توجد نتائج مطابقة.', registrarQueryTitle: 'نتيجة فحص المسجّل', registrarNotConnected: 'واجهة المسجّل (API) غير متصلة حالياً؛ يمكنك طلب النطاق وسيتم تسجيله يدوياً وتأكيده.', requestManualReg: 'طلب تسجيل يدوي' },
+        cart: { title: 'سلة التسوق', empty: 'السلة فارغة حالياً.', browseBtn: 'تصفح النطاقات', years: 'المدة', couponPlaceholder: 'كود الخصم (LIBYA20)', apply: 'تطبيق', subtotal: 'المجموع الفرعي', discount: 'الخصم', tax: 'الضرائب', total: 'الإجمالي', paymentMethod: 'وسيلة الدفع', checkoutBtn: 'تأكيد الطلب', securityNote: 'لا يتم اعتماد أي طلب كمدفوع إلا بعد التحقق من الخادم أو بوابة الدفع.' },
+        account: { title: 'بوابة العميل', myDomains: 'نطاقاتي', orders: 'الطلبات', manageDns: 'إدارة DNS', expires: 'الانتهاء', registered: 'مُسجّل', pending_manual: 'قيد المعالجة اليدوية', paid: 'مدفوع', pending_verification: 'بانتظار التأكيد' },
+        admin: { title: 'لوحة الإدارة', overview: 'الإحصائيات', domains: 'النطاقات (CRUD)', bulkImport: 'استيراد CSV', pricing: 'الأسعار والعملات', discounts: 'الخصومات', cms: 'المحتوى', orders: 'الطلبات', registrar: 'ربط المسجّل', logs: 'السجلات' }
+      },
+      en: {
+        nav: { home: 'Home', marketplace: 'Marketplace', extensions: 'Extensions', account: 'Account', admin: 'Admin', signIn: 'Sign In', signOut: 'Sign Out', cart: 'Cart' },
+        hero: { badge: 'Domain Registrar & Cloud DNS', searchPlaceholder: 'Search domain... e.g., yourbrand.ly', searchBtn: 'Search', popularExt: 'Popular:' },
+        sections: { featuredTitle: 'Featured Domains', featuredSub: 'Brandable domains ready to launch', discountsTitle: 'Discounted Domains', discountsSub: 'Limited promotional offers', categoriesTitle: 'Categories', whyTitle: 'Why NEXORA DOMAINS?', faqTitle: 'FAQ', viewAll: 'View All' },
+        whyItems: [
+          { title: 'DNSSEC & Lock', desc: 'Protection against unauthorized transfers.' },
+          { title: '.LY & .COM.LY Support', desc: 'Streamlined Libyan domain workflows.' },
+          { title: 'Local & Global Pay', desc: 'Sadad, Tadawul, Bank Transfer & Stripe.' },
+          { title: 'DNS Management', desc: 'Manage A, CNAME, MX, TXT records.' }
+        ],
+        stats: [
+          { label: 'Domains Managed', value: '18,400+' },
+          { label: 'DNS Uptime', value: '99.99%' },
+          { label: 'Active Clients', value: '4,200+' },
+          { label: 'Latency', value: '14ms' }
+        ],
+        card: { available: 'Available', sold: 'Sold', regPrice: 'Register', renewPrice: 'Renewal', addToCart: 'Add to Cart', inCart: 'In Cart', details: 'Details', year: '/ yr' },
+        marketplace: { title: 'Domain Marketplace', subtitle: 'Search and filter available domains', allExt: 'All Extensions', allCat: 'All Categories', maxPrice: 'Max Price', sortNewest: 'Newest', sortPriceAsc: 'Price: Low to High', sortPriceDesc: 'Price: High to Low', resultsCount: 'domains', noResults: 'No matching domains.', registrarQueryTitle: 'Registrar Check', registrarNotConnected: 'Registrar API not connected; order will be queued for manual processing.', requestManualReg: 'Manual Registration Order' },
+        cart: { title: 'Shopping Cart', empty: 'Your cart is empty.', browseBtn: 'Browse Domains', years: 'Years', couponPlaceholder: 'Promo code (LIBYA20)', apply: 'Apply', subtotal: 'Subtotal', discount: 'Discount', tax: 'Tax', total: 'Total', paymentMethod: 'Payment Method', checkoutBtn: 'Place Order', securityNote: 'Orders are never marked paid solely via browser confirmation.' },
+        account: { title: 'Customer Portal', myDomains: 'My Domains', orders: 'Orders', manageDns: 'Manage DNS', expires: 'Expires', registered: 'Registered', pending_manual: 'Pending Manual', paid: 'Paid', pending_verification: 'Pending Verification' },
+        admin: { title: 'Admin Dashboard', overview: 'Analytics', domains: 'Domains (CRUD)', bulkImport: 'Bulk CSV', pricing: 'Pricing', discounts: 'Discounts', cms: 'CMS', orders: 'Orders', registrar: 'Registrar API', logs: 'Audit Logs' }
+      }
+    };
+
+    function App() {
+      const [lang, setLang] = useState('ar');
+      const [currency, setCurrency] = useState('USD');
+      const isRTL = lang === 'ar';
+      const t = T[lang];
+
+      const [domains, setDomains] = useState(() => JSON.parse(localStorage.getItem('nexora_domains_v3') || 'null') || INITIAL_DOMAINS);
+      const [extensions, setExtensions] = useState(() => JSON.parse(localStorage.getItem('nexora_ext_v3') || 'null') || INITIAL_EXTENSIONS);
+      const [coupons, setCoupons] = useState(() => JSON.parse(localStorage.getItem('nexora_cp_v3') || 'null') || INITIAL_COUPONS);
+      const [cms, setCms] = useState(() => JSON.parse(localStorage.getItem('nexora_cms_v3') || 'null') || INITIAL_CMS);
+      const [orders, setOrders] = useState(() => JSON.parse(localStorage.getItem('nexora_ord_v3') || 'null') || INITIAL_ORDERS);
+      const [logs, setLogs] = useState(() => JSON.parse(localStorage.getItem('nexora_logs_v3') || 'null') || INITIAL_LOGS);
+
+      useEffect(() => { localStorage.setItem('nexora_domains_v3', JSON.stringify(domains)); }, [domains]);
+      useEffect(() => { localStorage.setItem('nexora_ext_v3', JSON.stringify(extensions)); }, [extensions]);
+      useEffect(() => { localStorage.setItem('nexora_cp_v3', JSON.stringify(coupons)); }, [coupons]);
+      useEffect(() => { localStorage.setItem('nexora_cms_v3', JSON.stringify(cms)); }, [cms]);
+      useEffect(() => { localStorage.setItem('nexora_ord_v3', JSON.stringify(orders)); }, [orders]);
+      useEffect(() => { localStorage.setItem('nexora_logs_v3', JSON.stringify(logs)); }, [logs]);
+
+      useEffect(() => {
+        document.documentElement.dir = isRTL ? 'rtl' : 'ltr';
+        document.documentElement.lang = lang;
+      }, [isRTL, lang]);
+
+      const [activeView, setActiveView] = useState('home');
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [cartOpen, setCartOpen] = useState(false);
+      const [authModalOpen, setAuthModalOpen] = useState(false);
+      const [selectedDomainModal, setSelectedDomainModal] = useState(null);
+      const [toast, setToast] = useState(null);
+
+      const [currentUser, setCurrentUser] = useState(null);
+      const [authEmail, setAuthEmail] = useState('');
+      const [authPassword, setAuthPassword] = useState('');
+
+      const [searchQuery, setSearchQuery] = useState('');
+      const [filterExt, setFilterExt] = useState('ALL');
+      const [filterCat, setFilterCat] = useState('ALL');
+      const [maxPriceFilter, setMaxPriceFilter] = useState(1000);
+      const [sortBy, setSortBy] = useState('newest');
+
+      const [cart, setCart] = useState([]);
+      const [couponInput, setCouponInput] = useState('');
+      const [appliedCoupon, setAppliedCoupon] = useState(null);
+      const [paymentMethod, setPaymentMethod] = useState('Sadad (سداد)');
+      const [guestName, setGuestName] = useState('');
+      const [guestEmail, setGuestEmail] = useState('');
+
+      const [accountTab, setAccountTab] = useState('domains');
+      const [adminTab, setAdminTab] = useState('overview');
+      const [newDom, setNewDom] = useState({ name: '', extension: '.com', regPrice: 15, originalPrice: 15, renewPrice: 15, category: 'Technology', status: 'available', featured: false, badgeAr: '', badgeEn: '', descAr: '', descEn: '' });
+
+      const notify = (msgAr, msgEn, error = false) => {
+        setToast({ msg: isRTL ? msgAr : msgEn, error });
+        setTimeout(() => setToast(null), 3500);
+      };
+
+      const logAction = (action, prev, next) => {
+        setLogs(p => [{ id: 'l-' + Date.now(), actor: currentUser?.email || 'system', action, prev: String(prev), next: String(next), timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19) }, ...p]);
+      };
+
+      const formatPrice = (usd) => {
+        const v = currency === 'LYD' ? usd * cms.lydExchangeRate : usd;
+        return currency === 'LYD' ? `${Number(v).toFixed(2)} LYD` : `$${Number(v).toFixed(2)}`;
+      };
+
+      const parsedSearch = useMemo(() => {
+        const raw = searchQuery.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '');
+        if (!raw) return null;
+        const dot = raw.indexOf('.');
+        if (dot > 0) return { base: raw.slice(0, dot), ext: raw.slice(dot), full: `${raw.slice(0, dot)}${raw.slice(dot)}` };
+        return { base: raw, ext: '.com', full: `${raw}.com` };
+      }, [searchQuery]);
+
+      const filteredDomains = useMemo(() => {
+        return domains
+          .filter(d => d.active)
+          .filter(d => !searchQuery.trim() || d.fullDomain.toLowerCase().includes(searchQuery.trim().toLowerCase()))
+          .filter(d => filterExt === 'ALL' || d.extension === filterExt)
+          .filter(d => filterCat === 'ALL' || d.category === filterCat)
+          .filter(d => d.regPrice <= maxPriceFilter)
+          .sort((a, b) => sortBy === 'price_asc' ? a.regPrice - b.regPrice : sortBy === 'price_desc' ? b.regPrice - a.regPrice : b.createdAt.localeCompare(a.createdAt));
+      }, [domains, searchQuery, filterExt, filterCat, maxPriceFilter, sortBy]);
+
+      const exactDbMatch = parsedSearch ? domains.find(d => d.fullDomain.toLowerCase() === parsedSearch.full) : null;
+
+      const addToCart = (item) => {
+        if (item.status !== 'available') {
+          notify('هذا النطاق غير متاح', 'Domain unavailable', true);
+          return;
+        }
+        if (!cart.some(c => c.fullDomain === item.fullDomain)) {
+          setCart(p => [...p, { fullDomain: item.fullDomain, extension: item.extension, unitPrice: item.regPrice, renewPrice: item.renewPrice || item.regPrice, years: 1 }]);
+        }
+        setCartOpen(true);
+      };
+
+      const subtotal = cart.reduce((s, c) => s + c.unitPrice * c.years, 0);
+      const discount = useMemo(() => {
+        if (!appliedCoupon || subtotal < appliedCoupon.minSpend) return 0;
+        return appliedCoupon.type === 'percent' ? (subtotal * appliedCoupon.value) / 100 : Math.min(appliedCoupon.value, subtotal);
+      }, [cart, appliedCoupon, subtotal]);
+      const total = Math.max(0, subtotal - discount);
+
+      const handleOrderSubmit = (e) => {
+        e.preventDefault();
+        if (!cart.length) return;
+        const name = currentUser?.name || guestName;
+        const email = currentUser?.email || guestEmail;
+        if (!name || !email) {
+          notify('يرجى إدخال الاسم والبريد الإلكتروني', 'Name and email required', true);
+          return;
+        }
+        const ord = {
+          id: 'ORD-2026-' + Math.floor(1000 + Math.random() * 9000),
+          customerName: name, customerEmail: email,
+          items: cart.map(c => ({ fullDomain: c.fullDomain, years: c.years, unitPrice: c.unitPrice, total: c.unitPrice * c.years })),
+          subtotal, discount, tax: 0, total, currency,
+          paymentMethod, paymentStatus: 'pending_verification', registrationStatus: 'pending_manual',
+          createdAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
+          expiresAt: `${2026 + cart[0].years}-11-30`,
+          nameservers: ['ns1.nexora.ly', 'ns2.nexora.ly'],
+          dnsRecords: [{ id: 'r-' + Date.now(), type: 'A', host: '@', value: '185.199.108.153', ttl: '3600' }]
+        };
+        setOrders(p => [ord, ...p]);
+        setCart([]);
+        setAppliedCoupon(null);
+        setCartOpen(false);
+        setActiveView('account');
+        setAccountTab('orders');
+        notify(`تم إنشاء الطلب ${ord.id} بانتظار التحقق`, `Order ${ord.id} created`);
+      };
+
+      const handleLogin = (e) => {
+        e.preventDefault();
+        if (authEmail.trim().toLowerCase() === 'admin@nexora.ly' && authPassword === 'Admin@2026') {
+          setCurrentUser({ name: 'المعتصم بالله (Admin)', email: 'admin@nexora.ly', role: 'admin' });
+          setAuthModalOpen(false);
+          setActiveView('admin');
+          logAction('ADMIN_LOGIN', '-', 'admin@nexora.ly signed in');
+          return;
+        }
+        setCurrentUser({ name: 'أحمد المنصوري', email: authEmail || 'ahmed@client.ly', role: 'customer' });
+        setAuthModalOpen(false);
+        setActiveView('account');
+      };
+
+      const handleAddDomain = (e) => {
+        e.preventDefault();
+        const clean = newDom.name.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+        if (!clean) return;
+        const full = `${clean}${newDom.extension}`;
+        const reg = Number(newDom.regPrice);
+        const orig = Math.max(reg, Number(newDom.originalPrice || reg));
+        const disc = orig > reg ? Math.round(((orig - reg) / orig) * 100) : 0;
+        setDomains(p => [{
+          id: 'dom-' + Date.now(), name: clean, extension: newDom.extension, fullDomain: full,
+          regPrice: reg, originalPrice: orig, renewPrice: Number(newDom.renewPrice || reg), transferPrice: Number(newDom.renewPrice || reg),
+          discountPercent: disc, category: newDom.category, status: newDom.status, listingType: 'manual',
+          featured: newDom.featured, recommended: false, active: true,
+          badgeAr: newDom.badgeAr || (disc > 0 ? `خصم ${disc}%` : ''), badgeEn: newDom.badgeEn || (disc > 0 ? `${disc}% OFF` : ''),
+          descAr: newDom.descAr || `نطاق متاح للتسجيل ${full}`, descEn: newDom.descEn || `Available domain ${full}`,
+          createdAt: new Date().toISOString().slice(0, 10)
+        }, ...p]);
+        logAction('DOMAIN_CREATED', '-', `${full} ($${reg})`);
+        setNewDom({ name: '', extension: '.com', regPrice: 15, originalPrice: 15, renewPrice: 15, category: 'Technology', status: 'available', featured: false, badgeAr: '', badgeEn: '', descAr: '', descEn: '' });
+        notify('تمت إضافة النطاق بنجاح', 'Domain added');
+      };
+
+      return (
+        <div dir={isRTL ? 'rtl' : 'ltr'} className="min-h-screen bg-[#060913] text-slate-100">
+          {toast && (
+            <div className={`fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl border text-sm font-medium shadow-xl ${toast.error ? 'bg-rose-950 border-rose-500/40 text-rose-100' : 'bg-emerald-950 border-emerald-500/40 text-emerald-100'}`}>
+              {toast.msg}
+            </div>
+          )}
+
+          {/* NAVBAR */}
+          <header className="sticky top-0 z-40 bg-[#060913]/90 backdrop-blur border-b border-slate-800">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+              <button onClick={() => setActiveView('home')} className="flex items-center gap-2.5 text-start">
+                <div className="w-9 h-9 rounded-xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400">
+                  <Icon name="globe" className="w-5 h-5" />
+                </div>
+                <span className="font-mono font-extrabold text-base sm:text-lg text-white">{cms.brandName}</span>
+              </button>
+
+              <nav className="hidden md:flex items-center gap-1">
+                {[
+                  { id: 'home', label: t.nav.home },
+                  { id: 'marketplace', label: t.nav.marketplace },
+                  { id: 'extensions', label: t.nav.extensions },
+                  ...(currentUser ? [{ id: 'account', label: t.nav.account }] : []),
+                  ...(currentUser?.role === 'admin' ? [{ id: 'admin', label: t.nav.admin }] : [])
+                ].map(n => (
+                  <button key={n.id} onClick={() => setActiveView(n.id)} className={`px-3.5 py-2 rounded-xl text-sm font-medium ${activeView === n.id ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800/70'}`}>
+                    {n.label}
+                  </button>
+                ))}
+              </nav>
+
+              <div className="flex items-center gap-2">
+                <button onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} className="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold">
+                  {lang === 'ar' ? 'English' : 'العربية'}
+                </button>
+                <button onClick={() => setCurrency(currency === 'USD' ? 'LYD' : 'USD')} className="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-indigo-300">
+                  {currency}
+                </button>
+                <button onClick={() => setCartOpen(true)} className="relative p-2 rounded-xl bg-slate-900 border border-slate-700">
+                  <Icon name="cart" className="w-4 h-4" />
+                  {cart.length > 0 && <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-indigo-500 text-[10px] font-bold flex items-center justify-center">{cart.length}</span>}
+                </button>
+                {currentUser ? (
+                  <button onClick={() => { setCurrentUser(null); setActiveView('home'); }} className="px-3 py-1.5 rounded-xl bg-rose-950/60 border border-rose-500/30 text-xs text-rose-200">
+                    {t.nav.signOut}
+                  </button>
+                ) : (
+                  <button onClick={() => setAuthModalOpen(true)} className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">
+                    {t.nav.signIn}
+                  </button>
+                )}
+              </div>
+            </div>
+          </header>
+
+          {/* HOME */}
+          {activeView === 'home' && (
+            <main>
+              <section className="py-16 sm:py-24 px-4 text-center border-b border-slate-800/70">
+                <div className="max-w-4xl mx-auto">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs mb-6">
+                    <Icon name="sparkles" className="w-3.5 h-3.5" />
+                    <span>{t.hero.badge}</span>
+                  </div>
+                  <h1 className="text-3xl sm:text-5xl font-extrabold text-white mb-5">{isRTL ? cms.headlineAr : cms.headlineEn}</h1>
+                  <p className="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto mb-8">{isRTL ? cms.subheadlineAr : cms.subheadlineEn}</p>
+
+                  <form onSubmit={(e) => { e.preventDefault(); setActiveView('marketplace'); }} className="max-w-2xl mx-auto flex flex-col sm:flex-row gap-2 p-2 rounded-2xl bg-[#0B1121] border border-slate-700">
+                    <div className="flex items-center flex-1 px-3">
+                      <Icon name="search" className="w-5 h-5 text-slate-400" />
+                      <input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t.hero.searchPlaceholder} className="w-full bg-transparent px-3 py-2.5 text-white focus:outline-none" />
+                    </div>
+                    <button type="submit" className="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-white">{t.hero.searchBtn}</button>
+                  </form>
+
+                  <div className="mt-6 flex flex-wrap justify-center gap-2">
+                    <span className="text-xs text-slate-400 self-center">{t.hero.popularExt}</span>
+                    {extensions.filter(e => e.popular).map(ext => (
+                      <button key={ext.tld} onClick={() => { setFilterExt(ext.tld); setActiveView('marketplace'); }} className="px-3 py-1 rounded-xl bg-slate-900 border border-slate-800 text-xs font-mono text-indigo-300">
+                        {ext.tld} • {formatPrice(ext.regPrice)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              <section className="max-w-7xl mx-auto px-4 sm:px-6 py-14">
+                <div className="flex items-center justify-between mb-8">
+                  <h2 className="text-2xl font-bold text-white">{t.sections.featuredTitle}</h2>
+                  <button onClick={() => setActiveView('marketplace')} className="text-sm text-indigo-400 font-semibold">{t.sections.viewAll}</button>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {domains.filter(d => d.active && d.featured).map(dom => (
+                    <div key={dom.id} className="p-6 rounded-2xl bg-[#0B1121] border border-slate-800 flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-center justify-between mb-3">
+                          <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${dom.status === 'available' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}`}>
+                            {dom.status === 'available' ? t.card.available : t.card.sold}
+                          </span>
+                          {dom.discountPercent > 0 && <span className="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-xs font-mono">-{dom.discountPercent}%</span>}
+                        </div>
+                        <div className="font-mono text-2xl font-extrabold text-white mb-2">{dom.fullDomain}</div>
+                        <p className="text-xs sm:text-sm text-slate-400 mb-5">{isRTL ? dom.descAr : dom.descEn}</p>
+                      </div>
+                      <div className="pt-4 border-t border-slate-800 flex items-center justify-between gap-2">
+                        <div>
+                          <div className="font-mono text-xl font-extrabold text-white">{formatPrice(dom.regPrice)}</div>
+                          {dom.discountPercent > 0 && <div className="font-mono text-xs text-slate-500 line-through">{formatPrice(dom.originalPrice)}</div>}
+                        </div>
+                        <div className="flex gap-2">
+                          <button disabled={dom.status !== 'available'} onClick={() => addToCart(dom)} className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 text-xs font-semibold text-white">
+                            {t.card.addToCart}
+                          </button>
+                          <button onClick={() => setSelectedDomainModal(dom)} className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs">
+                            {t.card.details}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </main>
+          )}
+
+          {/* MARKETPLACE */}
+          {activeView === 'marketplace' && (
+            <main className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+              <h1 className="text-3xl font-extrabold text-white mb-2">{t.marketplace.title}</h1>
+              <p className="text-slate-400 text-sm mb-6">{t.marketplace.subtitle}</p>
+
+              <div className="p-4 rounded-2xl bg-[#0B1121] border border-slate-800 mb-6 flex flex-col md:flex-row gap-3">
+                <input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t.hero.searchPlaceholder} className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white" />
+                <select value={filterExt} onChange={(e) => setFilterExt(e.target.value)} className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+                  <option value="ALL">{t.marketplace.allExt}</option>
+                  {extensions.map(e => <option key={e.tld} value={e.tld}>{e.tld}</option>)}
+                </select>
+                <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+                  <option value="newest">{t.marketplace.sortNewest}</option>
+                  <option value="price_asc">{t.marketplace.sortPriceAsc}</option>
+                  <option value="price_desc">{t.marketplace.sortPriceDesc}</option>
+                </select>
+              </div>
+
+              {parsedSearch && !exactDbMatch && (
+                <div className="mb-6 p-5 rounded-2xl bg-indigo-950/40 border border-indigo-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div className="text-xs text-indigo-300">{t.marketplace.registrarQueryTitle}</div>
+                    <div className="font-mono text-xl font-bold text-white">{parsedSearch.full}</div>
+                    <div className="text-xs text-amber-300 mt-1">{t.marketplace.registrarNotConnected}</div>
+                  </div>
+                  <button onClick={() => addToCart({ fullDomain: parsedSearch.full, extension: parsedSearch.ext, regPrice: 19.99, renewPrice: 19.99, status: 'available' })} className="px-4 py-2.5 rounded-xl bg-indigo-600 text-xs font-semibold text-white">
+                    {t.marketplace.requestManualReg} ({formatPrice(19.99)})
+                  </button>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredDomains.map(dom => (
+                  <div key={dom.id} className="p-6 rounded-2xl bg-[#0B1121] border border-slate-800 flex flex-col justify-between">
+                    <div>
+                      <div className="font-mono text-xl font-bold text-white mb-2">{dom.fullDomain}</div>
+                      <p className="text-xs text-slate-400 mb-4">{isRTL ? dom.descAr : dom.descEn}</p>
+                    </div>
+                    <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
+                      <span className="font-mono text-lg font-extrabold text-white">{formatPrice(dom.regPrice)}</span>
+                      <button disabled={dom.status !== 'available'} onClick={() => addToCart(dom)} className="px-4 py-2 rounded-xl bg-indigo-600 disabled:bg-slate-800 text-xs font-semibold text-white">
+                        {dom.status === 'available' ? t.card.addToCart : t.card.sold}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </main>
+          )}
+
+          {/* EXTENSIONS */}
+          {activeView === 'extensions' && (
+            <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+              <h1 className="text-2xl font-bold text-white mb-6">{t.nav.extensions}</h1>
+              <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-[#0B1121]">
+                <table className="w-full text-sm text-start">
+                  <thead><tr className="border-b border-slate-800 text-xs text-slate-400"><th className="p-4 text-start">TLD</th><th className="p-4 text-start">Reg</th><th className="p-4 text-start">Renew</th></tr></thead>
+                  <tbody className="divide-y divide-slate-800 font-mono">
+                    {extensions.map(e => (
+                      <tr key={e.tld}><td className="p-4 text-indigo-400 font-bold">{e.tld}</td><td className="p-4">{formatPrice(e.regPrice)}</td><td className="p-4">{formatPrice(e.renewPrice)}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </main>
+          )}
+
+          {/* ACCOUNT */}
+          {activeView === 'account' && (
+            <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+              <h1 className="text-2xl font-bold text-white mb-6">{t.account.title}</h1>
+              <div className="space-y-4">
+                {orders.map(o => (
+                  <div key={o.id} className="p-5 rounded-2xl bg-[#0B1121] border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                      <div className="font-mono font-bold text-white">{o.id} • {o.items.map(i => i.fullDomain).join(', ')}</div>
+                      <div className="text-xs text-slate-400 mt-1">{o.paymentMethod} • {o.paymentStatus}</div>
+                    </div>
+                    <div className="font-mono font-bold text-indigo-300">${o.total.toFixed(2)}</div>
+                  </div>
+                ))}
+              </div>
+            </main>
+          )}
+
+          {/* ADMIN */}
+          {activeView === 'admin' && currentUser?.role === 'admin' && (
+            <main className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+              <h1 className="text-2xl font-bold text-white">{t.admin.title}</h1>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="p-5 rounded-2xl bg-[#0B1121] border border-slate-800"><div className="text-xs text-slate-400">Domains</div><div className="font-mono text-2xl font-bold text-white">{domains.length}</div></div>
+                <div className="p-5 rounded-2xl bg-[#0B1121] border border-slate-800"><div className="text-xs text-slate-400">Orders</div><div className="font-mono text-2xl font-bold text-indigo-400">{orders.length}</div></div>
+                <div className="p-5 rounded-2xl bg-[#0B1121] border border-slate-800"><div className="text-xs text-slate-400">Revenue</div><div className="font-mono text-2xl font-bold text-emerald-400">${orders.filter(x => x.paymentStatus === 'paid').reduce((s, x) => s + x.total, 0).toFixed(2)}</div></div>
+                <div className="p-5 rounded-2xl bg-[#0B1121] border border-slate-800"><div className="text-xs text-slate-400">Logs</div><div className="font-mono text-2xl font-bold text-violet-400">{logs.length}</div></div>
+              </div>
+
+              <form onSubmit={handleAddDomain} className="p-6 rounded-2xl bg-[#0B1121] border border-slate-800 grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <input required placeholder="Domain name" value={newDom.name} onChange={(e) => setNewDom({ ...newDom, name: e.target.value })} className="font-mono bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+                <select value={newDom.extension} onChange={(e) => setNewDom({ ...newDom, extension: e.target.value })} className="font-mono bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                  {extensions.map(e => <option key={e.tld} value={e.tld}>{e.tld}</option>)}
+                </select>
+                <input type="number" step="0.01" required placeholder="Price ($)" value={newDom.regPrice} onChange={(e) => setNewDom({ ...newDom, regPrice: e.target.value })} className="font-mono bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+                <button type="submit" className="rounded-xl bg-indigo-600 text-white text-sm font-semibold py-2">Add Domain</button>
+              </form>
+            </main>
+          )}
+
+          {/* CART DRAWER */}
+          {cartOpen && (
+            <div className="fixed inset-0 z-50 flex justify-end bg-black/70">
+              <div className="w-full max-w-md bg-[#090E1D] border-s border-slate-800 h-full p-6 overflow-y-auto space-y-5">
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <h3 className="font-bold text-white">{t.cart.title}</h3>
+                  <button onClick={() => setCartOpen(false)} className="text-slate-400"><Icon name="x" className="w-5 h-5" /></button>
+                </div>
+                {cart.length === 0 ? <p className="text-slate-400 text-sm py-10 text-center">{t.cart.empty}</p> : (
+                  <form onSubmit={handleOrderSubmit} className="space-y-4">
+                    {cart.map(c => (
+                      <div key={c.fullDomain} className="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+                        <span className="font-mono font-bold text-white">{c.fullDomain}</span>
+                        <span className="font-mono text-indigo-300">{formatPrice(c.unitPrice * c.years)}</span>
+                      </div>
+                    ))}
+                    <div className="flex gap-2">
+                      <input value={couponInput} onChange={(e) => setCouponInput(e.target.value)} placeholder={t.cart.couponPlaceholder} className="font-mono flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+                      <button type="button" onClick={() => {
+                        const found = coupons.find(x => x.code === couponInput.trim().toUpperCase() && x.active);
+                        if (found) { setAppliedCoupon(found); notify('تم تطبيق الكوبون', 'Coupon applied'); }
+                        else notify('كوبون غير صالح', 'Invalid coupon', true);
+                      }} className="px-3 py-2 rounded-xl bg-slate-800 text-xs text-indigo-300">{t.cart.apply}</button>
+                    </div>
+                    <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 text-sm space-y-1">
+                      <div className="flex justify-between"><span>{t.cart.subtotal}</span><span className="font-mono">{formatPrice(subtotal)}</span></div>
+                      {discount > 0 && <div className="flex justify-between text-emerald-400"><span>{t.cart.discount}</span><span className="font-mono">-{formatPrice(discount)}</span></div>}
+                      <div className="flex justify-between font-bold text-white pt-2 border-t border-slate-800"><span>{t.cart.total}</span><span className="font-mono text-indigo-400">{formatPrice(total)}</span></div>
+                    </div>
+                    {!currentUser && (
+                      <>
+                        <input required placeholder="الاسم / Name" value={guestName} onChange={(e) => setGuestName(e.target.value)} className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+                        <input required type="email" placeholder="البريد / Email" value={guestEmail} onChange={(e) => setGuestEmail(e.target.value)} className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+                      </>
+                    )}
+                    <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                      <option>Sadad (سداد)</option>
+                      <option>Tadawul (تداول)</option>
+                      <option>Libyan Bank Transfer (تحويل مصرفي)</option>
+                      <option>Stripe International</option>
+                    </select>
+                    <p className="text-[11px] text-amber-300">{t.cart.securityNote}</p>
+                    <button type="submit" className="w-full py-3 rounded-xl bg-indigo-600 font-bold text-sm text-white">{t.cart.checkoutBtn}</button>
+                  </form>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* AUTH MODAL */}
+          {authModalOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
+              <div className="w-full max-w-sm rounded-2xl bg-[#0B1121] border border-slate-700 p-6 space-y-4">
+                <div className="flex justify-between items-center">
+                  <h3 className="font-bold text-white">{t.nav.signIn}</h3>
+                  <button onClick={() => setAuthModalOpen(false)} className="text-slate-400"><Icon name="x" className="w-5 h-5" /></button>
+                </div>
+                <form onSubmit={handleLogin} className="space-y-3">
+                  <input required type="email" placeholder="admin@nexora.ly" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} className="font-mono w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+                  <input required type="password" placeholder="Password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} className="font-mono w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+                  <button type="submit" className="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">{t.nav.signIn}</button>
+                </form>
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+                  <button onClick={() => { setCurrentUser({ name: 'أحمد المنصوري', email: 'ahmed@client.ly', role: 'customer' }); setAuthModalOpen(false); setActiveView('account'); }} className="py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs">عميل تجريبي</button>
+                  <button onClick={() => { setCurrentUser({ name: 'المعتصم بالله (Admin)', email: 'admin@nexora.ly', role: 'admin' }); setAuthModalOpen(false); setActiveView('admin'); }} className="py-2 rounded-xl bg-violet-950 border border-violet-500/40 text-xs text-violet-200">مدير النظام</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* DETAILS MODAL */}
+          {selectedDomainModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
+              <div className="w-full max-w-md rounded-2xl bg-[#0B1121] border border-slate-700 p-6 space-y-4">
+                <div className="flex justify-between items-center">
+                  <div className="font-mono text-xl font-bold text-white">{selectedDomainModal.fullDomain}</div>
+                  <button onClick={() => setSelectedDomainModal(null)} className="text-slate-400"><Icon name="x" className="w-5 h-5" /></button>
+                </div>
+                <p className="text-sm text-slate-300">{isRTL ? selectedDomainModal.descAr : selectedDomainModal.descEn}</p>
+                <div className="flex justify-end gap-2">
+                  <button onClick={() => setSelectedDomainModal(null)} className="px-4 py-2 rounded-xl bg-slate-800 text-xs">إغلاق</button>
+                  {selectedDomainModal.status === 'available' && (
+                    <button onClick={() => { addToCart(selectedDomainModal); setSelectedDomainModal(null); }} className="px-4 py-2 rounded-xl bg-indigo-600 text-xs font-semibold text-white">{t.card.addToCart}</button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
